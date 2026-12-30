@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>1501 STUDIO</title>
-  <meta name="description" content="1501 STUDIO 的室内设计作品、工作笔记与绘图工具。">
+  <meta name="description" content="1501 STUDIO 的室内设计作品、工作笔记与视频。">
   <meta name="robots" content="noindex">
   <link rel="icon" href="assets/favicon.svg?v=2">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="site.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="site.js?v=4"></script>
 </head>
 <body class="cover">
   <header>
@@ -17,30 +17,39 @@
       <svg viewBox="0 0 24 24"><path d="M1 12H23M12 1V23"/></svg>
     </button>
     <nav id="nav" aria-label="主导航">
-      <a href="#work">作品</a>
-      <a href="#journal">笔记</a>
+      <a href="#work" aria-expanded="false" aria-controls="work-menu">作品</a>
+      <a href="#journal" aria-expanded="false" aria-controls="journal-menu">笔记</a>
       <a href="#about">工作室</a>
       <button id="search" aria-label="站内搜索" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="M15 15L22 22"/></svg><span>搜索</span>
       </button>
     </nav>
   </header>
+  <div id="categories" aria-label="栏目选择">
+    <div id="work-menu" class="choices" role="group" aria-label="作品分类" hidden>
+      <a href="#studies">空间研究</a><a href="#homes">住宅设计</a><a href="#works-index">目录</a>
+    </div>
+    <div id="journal-menu" class="choices" role="group" aria-label="笔记分类" hidden>
+      <a href="#films">视频</a><a href="#articles">图文</a><a href="#notes-index">目录</a>
+    </div>
+  </div>
   <main>
-    <section id="front" aria-label="光与空间，点击两侧或左右滑动换图">
+    <section id="front" class="viewer" aria-label="光与空间，点击两侧或左右滑动换图">
       <h1 class="sr">1501 STUDIO</h1>
-      <div id="slides" aria-live="polite">
-        <img src="assets/fold.webp" class="current" fetchpriority="high" alt="天光沿弧形灰泥墙落下">
-        <img src="assets/threshold.webp" aria-hidden="true" fetchpriority="low" alt="门洞后的浅色木地板与斜阳">
-        <img src="assets/stairs.webp" aria-hidden="true" fetchpriority="low" alt="自然光下的浅石色台阶">
+      <div id="slides" class="track" aria-live="polite">
+        <div class="pane"><img src="assets/fold.webp" class="current" fetchpriority="high" alt="天光沿弧形灰泥墙落下"></div>
+        <div class="pane"><img src="assets/threshold.webp" aria-hidden="true" fetchpriority="low" alt="门洞后的浅色木地板与斜阳"></div>
+        <div class="pane"><img src="assets/stairs.webp" aria-hidden="true" fetchpriority="low" alt="自然光下的浅石色台阶"></div>
       </div>
-      <button class="turn" aria-label="上一张"><span>←</span></button>
-      <button class="turn" aria-label="下一张"><span>→</span></button>
+      <button class="turn" aria-label="上一张"></button>
+      <button class="turn" aria-label="下一张"></button>
+      <button id="motion" aria-label="暂停画面移动"><svg viewBox="0 0 18 18"><path d="M6 1V17M12 1V17"/></svg></button>
     </section>
     <div id="detail" hidden></div>
   </main>
   <dialog aria-label="站内搜索">
     <div class="query">
-      <input type="search" aria-label="输入搜索内容" placeholder="搜索作品、笔记和工具" autofocus>
+      <input type="search" aria-label="输入搜索内容" placeholder="搜索作品、笔记和视频" autofocus>
       <button id="close" class="icon" aria-label="关闭搜索"><svg viewBox="0 0 24 24"><path d="M4 4L20 20M4 20L20 4"/></svg></button>
     </div>
     <div id="results" aria-live="polite"></div>

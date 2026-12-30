@@ -1,5 +1,9 @@
 const $ = selector => document.querySelector(selector);
 const entries = {
+  video: {
+    title:'这张量房图我得画 1 个多小时，AI 只听一句话，要多久？',
+    en:'Bilibili', category:'journal', bvid:'BV1Mw2JziEFa', alt:'B站视频 量房 CAD 绘图'
+  },
   light: {
     title:'光与空间', en:'Studies in Light', category:'work', image:'fold',
     alt:'弧形墙面相接处的一线天光',
@@ -18,8 +22,7 @@ const entries = {
     alt:'一座可以揭开屋顶的木质庭院模型',
     text:`<p>画完平面，我总想知道一件事。推开门的那一刻，先看见院子里的树，还是对面那堵墙？为了看看这个差别，先做个可以随手改的模型。</p>
     <h2>先留几面能挪动的墙</h2><p>把平面图按 1∶50 打印出来，铺在硬纸板上。实际三米长的墙，在模型里就是六厘米。沿墙线裁几块卡纸，先用纸胶带临时固定。屋顶单独做，方便随时拿开。</p>
-    <h2>站到模型里看</h2><p>把手机倒过来，让镜头尽量贴近模型的地面。分别从入口、走廊和沙发的位置拍一张。只移动一面墙，再从同样的位置拍一次。两组照片排在一起，门洞该往哪边挪就容易判断了。</p>
-    <p><a href="#tools">打开模型比例换算工具 →</a></p>`
+    <h2>站到模型里看</h2><p>把手机倒过来，让镜头尽量贴近模型的地面。分别从入口、走廊和沙发的位置拍一张。只移动一面墙，再从同样的位置拍一次。两组照片排在一起，门洞该往哪边挪就容易判断了。</p>`
   },
   materials: {
     title:'木、石与一抹釉红', en:'Material Studies', category:'journal', image:'materials',
@@ -32,7 +35,12 @@ const entries = {
 const pages = {
   work:['作品','Projects'],
   journal:['笔记','Journal'],
-  tools:['绘图工具','Drawing Tools'],
+  studies:['空间研究','Studies'],
+  homes:['住宅设计','Residential'],
+  'works-index':['作品目录','Project Index'],
+  films:['视频','Films'],
+  articles:['图文','Articles'],
+  'notes-index':['笔记目录','Journal Index'],
   about:['工作室','1501 STUDIO']
 };
 const gallery=[...document.querySelectorAll('#slides img')];
@@ -43,11 +51,48 @@ function label(id,tag='h1'){
   const [title,en]=index[id];
   return `<${tag} class="label">${title}<span lang="en">${en}</span></${tag}>`;
 }
+const groups={
+  studies:['work','空间研究'], homes:['work','住宅设计'],
+  films:['journal','视频'], articles:['journal','图文']
+};
+const types={video:'films',light:'studies',courtyard:'homes',materials:'articles',model:'articles'};
+const itemsFor=section=>Object.keys(entries).filter(id=>entries[id].category===section);
+
+function film(id,solo=false){
+  const e=entries[id];
+  const params=new URLSearchParams({bvid:e.bvid,poster:1,autoplay:0,danmaku:0});
+  return `<section class="grid listing film"><div>
+    ${solo?label(id):`<a href="#${id}">${label(id,'h2')}</a>`}
+    <a class="source" href="https://www.bilibili.com/video/${e.bvid}/" target="_blank" rel="noopener noreferrer">在 B 站观看 ↗</a>
+    </div><iframe title="${e.title}" src="https://player.bilibili.com/player.html?${params}"
+      allowfullscreen allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>`;
+}
+
+function directory(section){
+  const rows=itemsFor(section).map((id,n)=>{
+    const e=entries[id];
+    return `<a href="#${id}" class="line"><span>${String(n+1).padStart(2,'0')}</span><span>${e.title}</span>
+      <span>${e.bvid?'Bilibili':e.en}</span><span>${groups[types[id]][1]}</span></a>`;
+  });
+  return `<section class="directory"><h1>${pages[section][0]}目录</h1>
+    <div class="line head"><span>序号</span><span>标题</span><span>索引</span><span>分类</span></div>${rows.join('')}</section>`;
+}
+
 function listing(id){
   const e=entries[id];
+  if(e.bvid) return film(id);
+  if(id==='light') return `<section class="grid listing">
+    <a href="#light">${label(id,'h2')}</a>
+    <div class="viewer" aria-label="光与空间图集">
+      <div class="track" aria-live="polite">${$('#slides').innerHTML}</div>
+      <button class="turn" aria-label="上一张"></button>
+      <button class="turn" aria-label="下一张"></button>
+    </div></section>`;
   return `<a href="#${id}" class="grid listing">${label(id,'h2')}<img src="assets/${e.image}.webp" alt="${e.alt}"></a>`;
 }
 function content(id){
+  if(id==='works-index'||id==='notes-index') return directory(id==='works-index'?'work':'journal');
+  if(id==='video') return film(id,true)+'<div class="more"><a href="#notes-index">返回笔记目录</a></div>';
   if(entries[id]){
     const e=entries[id];
     const next={light:'courtyard',courtyard:'model',model:'materials',materials:'light'}[id];
@@ -56,28 +101,15 @@ function content(id){
       <div class="images">${photos.map(img=>`<img src="${img.src}" alt="${img.alt}">`).join('')}</div></article>
       <div class="more"><a href="#${e.category}">← ${pages[e.category][0]}</a><a href="#${next}">${entries[next].title} →</a></div>`;
   }
-  if(id==='work'||id==='journal'){
-    const ids=id==='work'?['light','courtyard']:['materials','model'];
-    return `<h1 class="sr">${pages[id][0]}</h1>`+ids.map(listing).join('')+
-      (id==='journal'?'<a class="tool" href="#tools">绘图工具 · 比例换算</a>':'');
+  if(id!=='about'){
+    const ids=groups[id]?itemsFor(groups[id][0]).filter(key=>types[key]===id):itemsFor(id);
+    return `<h1 class="sr">${pages[id][0]}</h1>`+ids.map(listing).join('');
   }
-  if(id==='tools') return `<div class="grid">${label(id)}<section class="prose">
-    <h2>模型比例换算</h2><p>输入实际长度，按选定的比例换算出图纸或模型上的长度。</p>
-    <label>实际长度（毫米）<input id="length" type="number" min="0" step="any" value="3000" inputmode="decimal"></label>
-    <label>比例尺<select id="scale">${[5,10,20,25,30,50,75,100,150,200,500].map(n=>`<option value="${n}" ${n===50?'selected':''}>1 ∶ ${n}</option>`).join('')}</select></label>
-    <output for="length scale" aria-live="polite"></output><p><a href="#model">阅读《从平面到模型》 →</a></p></section></div>`;
   return `<article class="grid"><div class="copy">${label(id)}<div class="prose">
     <p>1501 STUDIO 是我的个人设计工作室。我做室内设计，尤其喜欢琢磨住宅里容易被忽略的小事。比如坐下来看见什么，手边有没有地方放书，傍晚的光会落在哪面墙上。</p>
     <p>我把这些问题画成草图，做成模型，也写成简短的工作笔记。这个网站是我整理它们的地方。</p>
     <a href="#journal">翻阅工作笔记</a></div></div>
     <div class="images"><img src="assets/studio.webp" alt="工作台上的图纸、铅笔与模型"></div></article>`;
-}
-function calculate(){
-  const value=$('#length').valueAsNumber;
-  const result=value/Number($('#scale').value);
-  $('output').textContent=Number.isFinite(result)&&result>=0
-    ? '图上长度约为 '+Number(result.toPrecision(10))+' 毫米'
-    : '请输入有效的非负长度。';
 }
 function toggleMenu(open){
   $('#menu').setAttribute('aria-label',open?'关闭菜单':'打开菜单');
@@ -89,7 +121,7 @@ const query=$('.query input');
 function search(){
   const term=query.value.trim().toLowerCase();
   const matches=Object.entries(index).filter(([id,labels])=>
-    [...labels,entries[id]?.alt,entries[id]?.text?.replace(/<[^>]*>/g,''),id==='tools'?'比例换算':''].join(' ').toLowerCase().includes(term));
+    [...labels,entries[id]?.alt,entries[id]?.text?.replace(/<[^>]*>/g,''),entries[id]?.bvid].join(' ').toLowerCase().includes(term));
   $('#results').innerHTML=matches.map(([id,[title,en]])=>
     `<a href="#${id}">${title}<span>${en}</span></a>`).join('')||'<p>没有找到相关内容。</p>';
 }
@@ -107,60 +139,121 @@ dialog.onclick=e=>{
 };
 
 const front=$('#front');
-let current=0;
-function turn(direction){
-  current=(current+direction+gallery.length)%gallery.length;
-  gallery.forEach((image,i)=>{
-    image.classList.toggle('current',current===i);
-    image.setAttribute('aria-hidden',String(current!==i));
-  });
-}
-let start=null;
-let swiped=false;
-front.onpointerdown=e=>{
-  swiped=false;
-  if(e.isPrimary) start=[e.clientX,e.clientY];
-};
-front.onpointercancel=()=>start=null;
-front.onpointerup=e=>{
-  if(!start||!e.isPrimary) return;
-  const dx=e.clientX-start[0],dy=e.clientY-start[1];
-  start=null;
-  if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)){
-    swiped=true;
-    turn(dx<0?1:-1);
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const narrow=matchMedia('(max-width:730px)');
+
+function setupViewer(root){
+  const track=root.querySelector('.track');
+  const panes=[...track.children];
+  let current=0, motion=null, start=null, swiped=false;
+  // Keep the adjacent pictures just outside the viewport, including at the wrap.
+  function position(){
+    panes.forEach((pane,i)=>{
+      const offset=(i-current+panes.length)%panes.length;
+      pane.style.transform='translateX('+(offset===panes.length-1?-100:offset*100)+'%)';
+      const img=pane.querySelector('img');
+      img.classList.toggle('current',i===current);
+      img.setAttribute('aria-hidden',String(i!==current));
+    });
   }
-};
-document.querySelectorAll('.turn').forEach((b,i)=>{
-  b.onclick=e=>{if((!e.detail||!swiped)&&!$('#nav').classList.contains('open')) turn(i?1:-1)};
-});
+  function turn(dir){
+    if(motion || $('#nav').classList.contains('open')) return;
+    function commit(){
+      current=(current+dir+panes.length)%panes.length;
+      position();
+      track.style.transform='';
+      motion?.cancel();
+      motion=null;
+    }
+    if(reduced.matches) return commit();
+    motion=track.animate([{transform:track.style.transform||'translateX(0)'},{transform:'translateX('+(-dir*100)+'%)'}],
+      {duration:500,easing:'cubic-bezier(.445,.05,.55,.95)',fill:'forwards'});
+    motion.onfinish=commit;
+  }
+  position();
+  root.querySelectorAll('.turn').forEach((button,i)=>{
+    button.onclick=e=>{if(!e.detail||!swiped) turn(i?1:-1)};
+    button.onpointerdown=e=>{
+      swiped=false;
+      if(!e.isPrimary || e.button!==0 || motion || $('#nav').classList.contains('open')) return;
+      start={x:e.clientX,y:e.clientY};
+      button.setPointerCapture(e.pointerId);
+    };
+    button.onpointermove=e=>{
+      if(!start || !e.isPrimary || e.pointerType==='mouse') return;
+      const dx=e.clientX-start.x;
+      if(!reduced.matches && Math.abs(dx)>10 && Math.abs(dx)>Math.abs(e.clientY-start.y)){
+        track.style.transform='translateX('+dx+'px)';
+      }
+    };
+    button.onpointerup=e=>{
+      if(!start||!e.isPrimary) return;
+      const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      start=null;
+      swiped=Math.max(Math.abs(dx),Math.abs(dy))>14;
+      if(Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)) turn(dx<0?1:-1);
+      else track.style.transform='';
+    };
+    button.onpointercancel=()=>{start=null;track.style.transform=''};
+  });
+  return turn;
+}
+const flip=setupViewer(front);
+function pause(value){
+  $('#slides').classList.toggle('paused',value);
+  $('#motion').setAttribute('aria-label',value?'继续画面移动':'暂停画面移动');
+  $('#motion path').setAttribute('d',value?'M5 2L15 9L5 16Z':'M6 1V17M12 1V17');
+}
+pause(reduced.matches);
+reduced.onchange=()=>pause(reduced.matches);
+$('#motion').onclick=()=>pause(!$('#slides').classList.contains('paused'));
+front.onpointermove=e=>front.classList.toggle('near',e.clientY>front.clientHeight*.83);
+front.onpointerleave=()=>front.classList.remove('near');
+let flipProject;
 document.addEventListener('keydown',e=>{
   if(dialog.open) return;
   if(e.key==='Escape') toggleMenu(false);
-  if(front.hidden||$('#nav').classList.contains('open')||e.altKey||e.ctrlKey||e.metaKey) return;
-  if(e.key==='ArrowRight') turn(1);
-  if(e.key==='ArrowLeft') turn(-1);
+  if($('#nav').classList.contains('open')||e.altKey||e.ctrlKey||e.metaKey) return;
+  const turn=front.hidden?flipProject:flip;
+  if(e.key==='ArrowRight') turn?.(1);
+  if(e.key==='ArrowLeft') turn?.(-1);
 });
-function render(){
+function route(){
   const hash=location.hash.slice(1);
-  const id=Object.hasOwn(index,hash)?hash:'home';
-  const section=entries[id]?.category || (id==='tools'?'journal':id);
-  toggleMenu(false);
-  if(dialog.open) dialog.close();
-  for(const a of document.querySelectorAll('nav a')){
-    if(a.hash==='#'+section) a.setAttribute('aria-current','page');
+  return Object.hasOwn(index,hash)?hash:'home';
+}
+function updateChoices(){
+  const id=route();
+  const section=entries[id]?.category || groups[id]?.[0] ||
+    ({'notes-index':'journal','works-index':'work'})[id] || id;
+  for(const menu of document.querySelectorAll('.choices')){
+    const parent=$('nav [aria-controls="'+menu.id+'"]');
+    const active=parent.hash==='#'+section;
+    parent.setAttribute('aria-expanded',String(active));
+    if(narrow.matches) $('#categories').append(menu);
+    else parent.after(menu);
+    menu.classList.toggle('reveal',active && menu.hidden);
+    menu.hidden=!active;
+  }
+  for(const a of document.querySelectorAll('nav a,#categories a')){
+    if(a.hash==='#'+id) a.setAttribute('aria-current','page');
+    else if(a.hash==='#'+types[id]) a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current');
   }
+}
+narrow.onchange=()=>{toggleMenu(false);updateChoices()};
+function render(){
+  const id=route();
+  toggleMenu(false);
+  if(dialog.open) dialog.close();
+  updateChoices();
   document.body.classList.toggle('cover',id==='home');
   front.hidden=id!=='home';
   $('#detail').hidden=id==='home';
   document.title=id==='home'?'1501 STUDIO':index[id][0]+' · 1501 STUDIO';
   $('#detail').innerHTML=id==='home'?'':content(id);
-  if(id==='tools'){
-    $('#length').oninput=calculate;
-    $('#scale').onchange=calculate;
-    calculate();
-  }
+  const project=$('#detail .viewer');
+  flipProject=project?setupViewer(project):null;
   window.scrollTo(0,0);
 }
 $('#menu').onclick=()=>toggleMenu(!$('#nav').classList.contains('open'));
