@@ -1,0 +1,9 @@
+<svg viewBox="0 0 148 94" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1501 STUDIO">
+  <g fill="#30302f" fill-rule="evenodd">
+    <path id="one" d="M0 12Q11 10 14 1H28V67H10V23L0 26Z"/>
+    <path d="M34 1H70V15H49L48 26Q51 22 58 22Q72 22 72 39V49Q72 68 52 68Q32 68 32 50V45H49V52Q49 57 52 57Q56 57 56 52V39Q56 34 52 34Q49 34 49 39H33Z"/>
+    <path d="M75 20Q75 0 95 0Q115 0 115 20V48Q115 68 95 68Q75 68 75 48ZM91 17V51Q91 56 95 56Q99 56 99 51V17Q99 12 95 12Q91 12 91 17Z"/>
+    <use href="#one" x="119"/>
+  </g>
+  <text x="0" y="92" font-family="Arial, sans-serif" font-size="25" font-weight="900" textLength="148" lengthAdjust="spacingAndGlyphs" fill="#747472">STUDIO</text>
+</svg>

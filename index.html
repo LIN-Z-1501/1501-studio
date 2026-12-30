@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>1501 STUDIO · 室内设计与工作笔记</title>
+  <meta name="description" content="1501 STUDIO 的个人设计网站。住宅空间、模型与材料研究，以及画图时用到的工具。">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <div class="notice">
+    <a href="#materials">最新笔记　→　木、石与一抹釉红</a>
+    <button aria-label="关闭最新笔记提示" id="dismiss"><svg width="14" height="14" viewBox="0 0 20 20"><path d="M4 4L16 16M16 4L4 16"/></svg></button>
+  </div>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#home"><img src="assets/brand.svg" alt="1501 STUDIO 首页" width="148" height="94" style="height:auto"></a>
+      <div class="actions">
+        <nav id="nav" aria-label="主导航">
+          <a href="#home">首页</a>
+          <a href="#work">设计作品</a>
+          <a href="#journal">工作笔记</a>
+          <a href="#tools">绘图工具</a>
+          <a href="#about">关于我</a>
+        </nav>
+        <button class="icon" id="menu" aria-label="切换导航菜单" aria-controls="nav" aria-expanded="false"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M2 5H22M2 12H22M2 19H22"/></svg></button>
+      </div>
+    </header>
+    <main>
+      <div id="front">
+        <h1>室内设计、手作与日常</h1>
+        <p class="intro">这里是 <strong>1501 STUDIO</strong>，我的个人设计工作室。分享住宅设计、手作模型和材料笔记。</p>
+        <div class="pair">
+          <a class="tile" href="#courtyard">
+            <div class="frame"><img src="assets/courtyard.webp" alt="客厅的长窗望向树影下的庭院" fetchpriority="high"></div>
+            <div class="caption">庭院里的客厅 <span class="en">Courtyard House</span><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></svg></div>
+          </a>
+          <a class="tile" href="#model">
+            <div class="frame"><img src="assets/studio.webp" alt="工作台上的木质模型和手绘图纸" fetchpriority="high"></div>
+            <div class="caption">从平面到模型 <span class="en">Model Making</span><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></svg></div>
+          </a>
+        </div>
+        <section class="block split">
+          <a href="#materials"><img loading="lazy" src="assets/materials.webp" alt="深色胡桃木、洞石、亚麻与一块红色釉面砖"></a>
+          <div><span class="en">Material Studies</span><h2>木、石与一抹釉红</h2>
+            <p>把样板平铺在桌上，砖红色最先跳出来。把它立起来，挪到窗边，釉面忽然就映出了窗外的天光。选材料时，我想看的正是这点变化。</p>
+            <a class="underline" href="#materials">阅读材料笔记 →</a>
+          </div>
+        </section>
+      </div>
+      <div id="detail" hidden></div>
+    </main>
+    <footer><span class="en">© 1501 Studio</span><a href="#home">返回首页</a><button id="top">回到顶部 ↑</button></footer>
+  </div>
+</body>
+</html>
