@@ -44,6 +44,11 @@ nav [aria-current],nav a:hover,#search:hover { color:#111 }
 @media(hover:none){ #motion { opacity:.85 } }
 .listing .viewer { aspect-ratio:4/3 }
 .listing a:hover { color:var(--grey) }
+.video-cover { display:block; width:100%; text-align:left }
+.film .video-cover img { width:100%; height:auto; aspect-ratio:auto; object-fit:contain }
+.video-cover span { display:flex; gap:8px; align-items:center; padding:12px 0; font-size:16px }
+.video-cover svg { width:16px; height:16px; fill:currentColor; stroke:none }
+.video-cover:hover span { color:var(--grey) }
 .film iframe { width:100%; aspect-ratio:16/9; display:block; border:0; background:#151515 }
 .film .source { display:inline-block; font-size:16px; color:var(--grey); padding:6px 0; text-decoration:underline; text-underline-offset:4px }
 .film .label { margin-bottom:18px }

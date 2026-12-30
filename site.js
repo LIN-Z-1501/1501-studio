@@ -2,7 +2,7 @@ const $ = selector => document.querySelector(selector);
 const entries = {
   video: {
     title:'这张量房图我得画 1 个多小时，AI 只听一句话，要多久？',
-    en:'Bilibili', category:'journal', bvid:'BV1Mw2JziEFa', alt:'B站视频 量房 CAD 绘图'
+    en:'Bilibili', category:'journal', bvid:'BV1Mw2JziEFa', poster:'assets/cad-cover.png', alt:'B站视频 量房 CAD 绘图'
   },
   light: {
     title:'光与空间', en:'Studies in Light', category:'work', image:'fold',
@@ -58,15 +58,29 @@ const groups={
 const types={video:'films',light:'studies',courtyard:'homes',materials:'articles',model:'articles'};
 const itemsFor=section=>Object.keys(entries).filter(id=>entries[id].category===section);
 
+function player(e,autoplay=false){
+  const params=new URLSearchParams({bvid:e.bvid,poster:autoplay?0:1,autoplay:Number(autoplay),danmaku:0});
+  return `<iframe title="${e.title}" src="https://player.bilibili.com/player.html?${params}"
+    allowfullscreen allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+}
+
 function film(id,solo=false){
   const e=entries[id];
-  const params=new URLSearchParams({bvid:e.bvid,poster:1,autoplay:0,danmaku:0});
+  const preview=e.poster?`<button class="video-cover" data-film="${id}" aria-label="播放视频，${e.title}">
+      <img src="${e.poster}" alt="${e.title}" fetchpriority="high">
+      <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10L4 18Z"/></svg>播放视频</span>
+    </button>`:player(e);
   return `<section class="grid listing film"><div>
     ${solo?label(id):`<a href="#${id}">${label(id,'h2')}</a>`}
     <a class="source" href="https://www.bilibili.com/video/${e.bvid}/" target="_blank" rel="noopener noreferrer">在 B 站观看 ↗</a>
-    </div><iframe title="${e.title}" src="https://player.bilibili.com/player.html?${params}"
-      allowfullscreen allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>`;
+    </div>${preview}</section>`;
 }
+
+$('#detail').addEventListener('click',event=>{
+  const cover=event.target.closest('.video-cover');
+  if(!cover) return;
+  cover.outerHTML=player(entries[cover.dataset.film],true);
+});
 
 function directory(section){
   const rows=itemsFor(section).map((id,n)=>{
